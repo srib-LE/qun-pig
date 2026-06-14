@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群友是啥猪 🐷 — 测测你是哪种QQ群聊之猪</title>
+<style>
+/* ====== CSS Variables ====== */
+:root {
+  --bg: #fdf2f4;
+  --card: #ffffff;
+  --text: #3d2022;
+  --sub: #8b5e62;
+  --accent: #e8878a;
+  --accent2: #f5c4c7;
+  --pink: #f0a8ad;
+  --rose: #d4737a;
+  --shadow: 0 4px 24px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  --radius: 20px;
+  --radius-sm: 14px;
+  --font: 'Georgia', 'Noto Serif SC', 'STSong', serif;
+  --sans: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ====== Reset & Base ====== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(240,168,173,0.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 85% 90%, rgba(212,115,122,0.10) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(245,196,199,0.08) 0%,transparent 60%);
+  background-attachment:fixed;
+}
+.container{width:100%;max-width:720px;padding:20px;position:relative;}
+
+/* ====== Screens ====== */
+.screen{display:none;animation:fadeIn 0.5s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(22px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-5px) rotate(-2deg)}75%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes pop{0%{transform:scale(0.3);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+
+/* ====== Start Screen ====== */
+.start-header{text-align:center;padding:16px 0 8px;}
+.start-icon{
+  font-size:90px;display:block;animation:float 3s ease-in-out infinite;
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,0.12));
+}
+.start-title{font-family:var(--font);font-size:2.3em;font-weight:700;margin:6px 0;letter-spacing:0.05em;}
+.start-sub{color:var(--sub);font-size:1.05em;line-height:1.6;max-width:440px;margin:0 auto;}
+
+.start-card{
+  background:var(--card);border-radius:var(--radius);padding:34px 28px;
+  box-shadow:var(--shadow);text-align:center;margin-top:22px;
+}
+.features{display:flex;justify-content:center;gap:24px;margin:20px 0;flex-wrap:wrap;}
+.feat{text-align:center;}
+.feat-icon{font-size:34px;display:block;margin-bottom:4px;}
+.feat-label{font-size:0.85em;color:var(--sub);}
+
+/* ====== Buttons ====== */
+.btn{
+  display:inline-block;padding:13px 40px;font-size:1.05em;font-weight:600;
+  border:none;border-radius:50px;cursor:pointer;transition:all .3s ease;
+  font-family:var(--sans);letter-spacing:0.02em;
+}
+.btn-go{
+  background:linear-gradient(135deg,#e8878a,#d4737a);
+  color:#fff;box-shadow:0 6px 20px rgba(212,115,122,.35);
+}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(212,115,122,.45);}
+.btn-go:active{transform:translateY(0);}
+
+.btn-outline{background:transparent;color:var(--rose);border:2px solid var(--rose);}
+.btn-outline:hover{background:var(--rose);color:#fff;}
+
+.btn-share{
+  background:linear-gradient(135deg,#1da1f2,#0d8bd9);
+  color:#fff;box-shadow:0 4px 16px rgba(29,161,242,.3);
+}
+.btn-share:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(29,161,242,.4);}
+
+.btn-sm{padding:8px 20px;font-size:0.9em;}
+
+/* ====== Progress ====== */
+.progress-wrap{
+  background:var(--card);border-radius:var(--radius);padding:18px 24px;
+  box-shadow:var(--shadow);margin-bottom:18px;
+  display:flex;align-items:center;gap:12px;
+}
+.progress-bar{flex:1;height:8px;background:#f5e0e2;border-radius:10px;overflow:hidden;}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,#e8878a,#f5c4c7);
+  border-radius:10px;transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.progress-text,.q-counter{font-size:0.85em;color:var(--sub);white-space:nowrap;font-weight:500;}
+
+/* ====== Question Card ====== */
+.question-card{
+  background:var(--card);border-radius:var(--radius);padding:30px 26px 34px;
+  box-shadow:var(--shadow);
+}
+.q-text{font-family:var(--font);font-size:1.3em;font-weight:700;text-align:center;margin-bottom:26px;line-height:1.5;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+.opt-card{
+  background:#fefafa;border:2px solid transparent;border-radius:var(--radius-sm);
+  padding:18px 14px;cursor:pointer;transition:all .3s ease;text-align:center;
+  position:relative;overflow:hidden;
+}
+.opt-card:hover{border-color:var(--accent2);box-shadow:var(--shadow-lg);transform:translateY(-2px);background:#fff;}
+.opt-card:active{transform:scale(.97);}
+.opt-card.sel{border-color:var(--rose);background:#fff5f5;box-shadow:0 0 0 4px rgba(212,115,122,.1);}
+
+.opt-emoji{font-size:42px;display:block;margin-bottom:8px;}
+.opt-label{font-weight:600;font-size:0.95em;color:var(--text);line-height:1.4;}
+.opt-desc{font-size:0.78em;color:var(--sub);margin-top:3px;line-height:1.3;}
+
+.nav-row{display:flex;justify-content:center;gap:12px;margin-top:22px;}
+
+@media(max-width:540px){
+  .options-grid{grid-template-columns:1fr;}
+  .start-title{font-size:1.7em;}
+  .q-text{font-size:1.1em;}
+  .start-icon{font-size:64px;}
+}
+
+/* ====== Result Screen ====== */
+.result-card{
+  background:var(--card);border-radius:var(--radius);padding:34px 26px;
+  box-shadow:var(--shadow);text-align:center;animation:pop .5s ease;
+}
+.result-badge{
+  display:inline-block;background:linear-gradient(135deg,#e8878a,#d4737a);
+  color:#fff;padding:5px 16px;border-radius:50px;font-size:0.82em;
+  font-weight:600;letter-spacing:0.05em;margin-bottom:12px;
+}
+.result-pig-svg{display:block;margin:0 auto 8px;animation:bob 2.5s ease-in-out infinite;}
+.result-pig-svg svg{filter:drop-shadow(0 8px 20px rgba(0,0,0,.15));}
+.result-name{font-family:var(--font);font-size:2em;font-weight:700;margin:4px 0;}
+.result-latin{color:var(--rose);font-weight:600;font-size:0.95em;margin-bottom:4px;}
+.result-desc{
+  color:var(--sub);line-height:1.7;font-size:0.93em;
+  max-width:480px;margin:0 auto 14px;text-align:left;padding:0 6px;
+}
+.trait-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 0;}
+.trait-tag{background:#fff0f1;color:#a04048;padding:5px 13px;border-radius:50px;font-size:0.82em;font-weight:500;}
+
+/* Radar bars */
+.bar-group{margin:18px 0;text-align:left;}
+.bar-row{display:flex;align-items:center;gap:10px;margin:8px 0;}
+.bar-label{width:90px;font-size:0.82em;color:var(--sub);text-align:right;flex-shrink:0;}
+.bar-track{flex:1;height:7px;background:#f5e0e2;border-radius:10px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:10px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.bar-a{background:linear-gradient(90deg,#f5c4c7,#e8878a);}
+.bar-b{background:linear-gradient(90deg,#f0a8ad,#d4737a);}
+.bar-c{background:linear-gradient(90deg,#5b8cbd,#3d6ea5);}
+.bar-d{background:linear-gradient(90deg,#6aab73,#4a8a53);}
+.bar-e{background:linear-gradient(90deg,#c9a0dc,#9b6db5);}
+
+.result-actions{display:flex;justify-content:center;gap:10px;margin-top:22px;flex-wrap:wrap;}
+
+/* All pigs grid */
+.pigs-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:12px;margin:16px 0;
+}
+.pig-mini{
+  background:#fefafa;border-radius:var(--radius-sm);padding:14px 8px;
+  text-align:center;cursor:pointer;transition:all .3s ease;
+  border:2px solid transparent;
+}
+.pig-mini:hover{border-color:var(--accent2);box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.pig-mini.top{border-color:var(--rose);background:#fff5f5;}
+.pig-mini-svg{display:block;margin:0 auto 4px;}
+.pig-mini-name{font-weight:600;font-size:0.82em;}
+.pig-mini-pct{font-size:0.72em;color:var(--rose);font-weight:500;}
+
+/* ====== Confetti ====== */
+.confetti-wrap{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:1000;overflow:hidden;
+}
+.confetti{
+  position:absolute;width:10px;height:10px;border-radius:3px;
+  animation:confettiFall 3.2s ease-out forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-100vh) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+/* ====== Toast ====== */
+.toast{
+  position:fixed;bottom:40px;left:50%;transform:translateX(-50%);
+  background:#3d2022;color:#fff;padding:11px 26px;border-radius:50px;
+  font-weight:500;z-index:2000;pointer-events:none;
+  animation:toastIn .4s ease, toastOut .4s ease 1.8s forwards;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(16px)}}
+
+/* Footer */
+.site-foot{text-align:center;padding:20px;color:var(--sub);font-size:0.78em;}
+.site-foot a{color:var(--rose);text-decoration:none;}
+
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <!-- ========== START SCREEN ========== -->
+  <div class="screen active" id="scr-start">
+    <div class="start-header">
+      <span class="start-icon">🐷</span>
+      <h1 class="start-title">群友是啥猪</h1>
+      <p class="start-sub">15 道 QQ 群聊情境题，测出你的群聊人格对应哪种猪。20 种猪格，总有一款是你的天选之猪！</p>
+    </div>
+    <div class="start-card">
+      <div class="features">
+        <div class="feat"><span class="feat-icon">📋</span><span class="feat-label">15 道情境题</span></div>
+        <div class="feat"><span class="feat-icon">⏱️</span><span class="feat-label">约 4 分钟</span></div>
+        <div class="feat"><span class="feat-icon">🐷</span><span class="feat-label">20 种猪格</span></div>
+        <div class="feat"><span class="feat-icon">🎨</span><span class="feat-label">卡通插画</span></div>
+      </div>
+      <p style="color:var(--sub);font-size:0.88em;line-height:1.6;margin-bottom:10px;">
+        本测试灵感来源于万千 QQ 群聊的真实生态。请根据你的真实反应作答，<br>看看你在群里究竟是哪种猪猪 🐽 纯属娱乐，请勿较真~
+      </p>
+      <button class="btn btn-go" onclick="startQuiz()">开始测试 →</button>
+    </div>
+  </div>
+
+  <!-- ========== QUESTION SCREEN ========== -->
+  <div class="screen" id="scr-question">
+    <div class="progress-wrap">
+      <span class="q-counter" id="q-num">第 1 / 15 题</span>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      <span class="progress-text" id="prog-pct">0%</span>
+    </div>
+    <div class="question-card">
+      <div class="q-text" id="q-txt"></div>
+      <div class="options-grid" id="opt-grid"></div>
+      <div class="nav-row">
+        <button class="btn btn-outline btn-sm hidden" id="btn-back" onclick="prevQ()">← 上一题</button>
+        <button class="btn btn-go hidden" id="btn-fwd" onclick="nextQ()">下一题 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== RESULT SCREEN ========== -->
+  <div class="screen" id="scr-result">
+    <div class="result-card" id="res-content"></div>
+    <div class="result-actions" style="margin-top:18px;">
+      <button class="btn btn-go" onclick="restartQuiz()">🔄 重新测试</button>
+      <button class="btn btn-share" onclick="shareResult()">📤 分享结果</button>
+    </div>
+    <div class="result-card" style="margin-top:18px;padding:22px;">
+      <h3 style="font-family:var(--font);margin-bottom:10px;font-size:1.05em;">🐷 查看全部 20 种猪格</h3>
+      <div class="pigs-grid" id="all-pigs"></div>
+    </div>
+  </div>
+
+  <div class="site-foot">
+    本测试仅供娱乐 · 数据不上传 · <a href="#" onclick="restartQuiz()">重新测试</a>
+  </div>
+</div>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<script>
+// ============================================================================
+//  PIG SVG ILLUSTRATIONS — 20 cartoon pigs (kawaii style, viewBox 0 0 120 120)
+// ============================================================================
+function pigSVG(id){
+  const eye = (x,y)=>`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="5" fill="#fff"/><circle cx="${x+1}" cy="${y-1}" r="2.3" fill="#2c1810"/><circle cx="${x-0.5}" cy="${y-2}" r="0.9" fill="#fff"/>`;
+  const snout = (y)=>`<ellipse cx="60" cy="${y}" rx="10" ry="7" fill="#f2a0a8"/><circle cx="56" cy="${y}" r="1.8" fill="#c07078"/><circle cx="64" cy="${y}" r="1.8" fill="#c07078"/>`;
+  const ear = (x,dir)=>`<ellipse cx="${x}" cy="24" rx="10" ry="8" fill="#e8a0a8" transform="rotate(${dir} ${x} 24)"/>`;
+  const body = (y,rx,ry,color)=>`<ellipse cx="60" cy="${y}" rx="${rx}" ry="${ry}" fill="${color||'#f8c8cc'}"/>`;
+
+  const pigs = {
+    // 1. 社牛猪 — sunglasses, confident
+    social_butterfly: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,32,28)}${ear(30,-20)}${ear(90,20)}
+      <circle cx="60" cy="38" r="22" fill="#f8c8cc"/>
+      ${snout(44)}<rect x="43" y="30" width="34" height="8" rx="4" fill="#3d2022"/>
+      <circle cx="47" cy="34" r="2" fill="#fff" opacity="0.6"/><circle cx="73" cy="34" r="2" fill="#fff" opacity="0.6"/>
+      ${eye(50,38)}${eye(70,38)}
+      <text x="60" y="96" text-anchor="middle" font-size="18">😎</text>
+    </svg>`,
+
+    // 2. 社恐猪 — hiding, nervous sweat
+    social_anxiety: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26)}${ear(28,-15)}${ear(92,-15)}
+      <circle cx="60" cy="40" r="20" fill="#fde0d0"/>
+      ${snout(46)}<circle cx="52" cy="39" r="3" fill="#2c1810"/><circle cx="68" cy="39" r="3" fill="#2c1810"/>
+      <path d="M44,50 Q60,58 76,50" stroke="#d4737a" stroke-width="2" fill="none"/>
+      <ellipse cx="60" cy="34" rx="4" ry="2.5" fill="#a0d8ef" opacity="0.5"/>
+      <text x="88" y="30" font-size="14">💧</text>
+    </svg>`,
+
+    // 3. 话痨猪 — open mouth talking
+    chatterbox: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(72,30,26)}${ear(30,20)}${ear(90,-20)}
+      <circle cx="60" cy="40" r="20" fill="#fcd0d4"/>
+      ${snout(46)}${eye(48,38)}${eye(72,38)}
+      <ellipse cx="60" cy="52" rx="8" ry="6" fill="#c04048"/>
+      <text x="60" y="100" text-anchor="middle" font-size="16">💬💬</text>
+    </svg>`,
+
+    // 4. 潜水猪 — bubbles, underwater
+    lurker: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(72,28,26,'#e8e0f0')}${ear(30,15)}${ear(90,-15)}
+      <circle cx="60" cy="42" r="19" fill="#f0e8f8"/>
+      ${snout(48)}<circle cx="53" cy="40" r="2.5" fill="#2c1810"/><circle cx="67" cy="40" r="2.5" fill="#2c1810"/>
+      <circle cx="85" cy="28" r="5" fill="none" stroke="#a0c8e8" stroke-width="1.5"/>
+      <circle cx="95" cy="18" r="3.5" fill="none" stroke="#a0c8e8" stroke-width="1"/>
+      <circle cx="78" cy="16" r="2.5" fill="none" stroke="#a0c8e8" stroke-width="1"/>
+      <text x="60" y="100" text-anchor="middle" font-size="14">🌊</text>
+    </svg>`,
+
+    // 5. 复读猪 — loop
+    repeater: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26)}${ear(30,-20)}${ear(90,20)}
+      <circle cx="60" cy="40" r="20" fill="#fcd8cc"/>
+      ${snout(45)}${eye(48,38)}${eye(72,38)}
+      <path d="M32,20 Q50,8 42,28" fill="none" stroke="#d4737a" stroke-width="2.5"/>
+      <path d="M88,20 Q70,8 78,28" fill="none" stroke="#d4737a" stroke-width="2.5"/>
+      <text x="60" y="98" text-anchor="middle" font-size="16">🔁</text>
+    </svg>`,
+
+    // 6. 杠精猪 — angry expression
+    arguer: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26)}${ear(30,25)}${ear(90,-25)}
+      <circle cx="60" cy="38" r="20" fill="#f8c0c4"/>
+      ${snout(44)}<circle cx="49" cy="35" r="4" fill="#2c1810"/><circle cx="71" cy="35" r="4" fill="#2c1810"/>
+      <line x1="44" y1="30" x2="54" y2="33" stroke="#2c1810" stroke-width="2"/>
+      <line x1="76" y1="30" x2="66" y2="33" stroke="#2c1810" stroke-width="2"/>
+      <path d="M50,50 Q60,46 70,50" stroke="#2c1810" stroke-width="2" fill="none"/>
+      <text x="60" y="100" text-anchor="middle" font-size="14">💢</text>
+    </svg>`,
+
+    // 7. 凡尔赛猪 — crown
+    humble_bragger: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26)}${ear(30,-18)}${ear(90,18)}
+      <circle cx="60" cy="38" r="20" fill="#fdd8d8"/>
+      ${snout(44)}${eye(50,36)}${eye(70,36)}
+      <polygon points="42,16 48,28 36,24 48,30 40,34 52,30 54,40 56,30 68,30 66,40 68,30 80,34 72,30 84,24 72,28 78,16 60,20" fill="#FFD700" stroke="#DAA520" stroke-width="1"/>
+      <text x="60" y="98" text-anchor="middle" font-size="14">👑</text>
+    </svg>`,
+
+    // 8. 鸽子猪 — wings
+    flake: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(68,26,24)}${ear(30,-15)}${ear(90,-15)}
+      <circle cx="60" cy="40" r="18" fill="#fcd8d0"/>
+      ${snout(45)}${eye(48,38)}${eye(72,38)}
+      <ellipse cx="38" cy="52" rx="14" ry="6" fill="#f8c8cc" transform="rotate(-30 38 52)"/>
+      <ellipse cx="82" cy="52" rx="14" ry="6" fill="#f8c8cc" transform="rotate(30 82 52)"/>
+      <text x="60" y="98" text-anchor="middle" font-size="14">🕊️</text>
+    </svg>`,
+
+    // 9. 表情猪 — emoji king
+    emoji_king: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,30,26)}${ear(28,20)}${ear(92,-20)}
+      <circle cx="60" cy="38" r="21" fill="#fcd4d8"/>
+      ${snout(44)}${eye(48,34)}${eye(72,34)}
+      <text x="30" y="30" font-size="12">😂</text>
+      <text x="90" y="35" font-size="12">😍</text>
+      <text x="45" y="100" font-size="12">🤯</text>
+      <text x="75" y="100" font-size="12">😎</text>
+    </svg>`,
+
+    // 10. 毒舌猪 — sharp tongue
+    savage: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,30,26)}${ear(28,22)}${ear(92,-22)}
+      <circle cx="60" cy="38" r="20" fill="#fcc8cc"/>
+      ${snout(44)}<circle cx="48" cy="34" r="4.5" fill="#fff"/><circle cx="49" cy="33" r="2.3" fill="#2c1810"/>
+      <circle cx="72" cy="34" r="4.5" fill="#fff"/><circle cx="73" cy="33" r="2.3" fill="#2c1810"/>
+      <circle cx="46" cy="32" r="1" fill="#fff"/><circle cx="70" cy="32" r="1" fill="#fff"/>
+      <polygon points="59,47 61,47 60,56" fill="#d04040"/>
+      <text x="60" y="98" text-anchor="middle" font-size="14">🗡️</text>
+    </svg>`,
+
+    // 11. 呆萌猪 — big innocent eyes
+    cute_clueless: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(72,30,26)}${ear(28,-10)}${ear(92,10)}
+      <circle cx="60" cy="40" r="22" fill="#fdd0d8"/>
+      ${snout(46)}<ellipse cx="48" cy="36" rx="6" ry="7" fill="#fff"/>
+      <ellipse cx="72" cy="36" rx="6" ry="7" fill="#fff"/>
+      <circle cx="50" cy="35" r="3.5" fill="#2c1810"/><circle cx="48" cy="33" r="1.3" fill="#fff"/>
+      <circle cx="74" cy="35" r="3.5" fill="#2c1810"/><circle cx="72" cy="33" r="1.3" fill="#fff"/>
+      <path d="M54,50 Q60,54 66,50" stroke="#2c1810" stroke-width="1.5" fill="none"/>
+      <text x="60" y="100" text-anchor="middle" font-size="14">🥺</text>
+    </svg>`,
+
+    // 12. 管理猪 — badge
+    admin: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,30,26)}${ear(30,22)}${ear(90,-22)}
+      <circle cx="60" cy="38" r="21" fill="#fcc8cc"/>
+      ${snout(44)}${eye(50,36)}${eye(70,36)}
+      <rect x="46" y="20" width="28" height="14" rx="3" fill="#FFD700" stroke="#DAA520" stroke-width="1"/>
+      <text x="60" y="31" text-anchor="middle" font-size="8" fill="#8B4513" font-weight="bold">管理</text>
+      <text x="60" y="98" text-anchor="middle" font-size="14">🛡️</text>
+    </svg>`,
+
+    // 13. 吃瓜猪 — watermelon
+    spectator: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26)}${ear(28,-12)}${ear(92,12)}
+      <circle cx="60" cy="38" r="20" fill="#fdd4d8"/>
+      ${snout(44)}${eye(50,36)}${eye(70,36)}
+      <path d="M38,58 Q50,52 62,58" fill="#4CAF50"/><path d="M62,58 L62,52 Q50,48 38,54Z" fill="#E53935"/>
+      <circle cx="48" cy="55" r="1" fill="#1a1a1a"/><circle cx="56" cy="53" r="1" fill="#1a1a1a"/>
+      <text x="60" y="98" text-anchor="middle" font-size="14">🍉</text>
+    </svg>`,
+
+    // 14. 深夜猪 — moon, sleepy
+    night_owl: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26,'#d8d0e8')}${ear(30,-18)}${ear(90,18)}
+      <circle cx="60" cy="40" r="20" fill="#e8d8f0"/>
+      ${snout(46)}<circle cx="50" cy="37" r="2.5" fill="#2c1810"/><circle cx="70" cy="37" r="2.5" fill="#2c1810"/>
+      <path d="M90,20 Q96,14 100,22 Q94,24 90,20Z" fill="#FFD700"/>
+      <text x="30" y="30" font-size="16">🌙</text>
+      <text x="60" y="98" text-anchor="middle" font-size="14">💤</text>
+    </svg>`,
+
+    // 15. 红包猪 — red envelope
+    red_packet: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,30,26)}${ear(28,20)}${ear(92,-20)}
+      <circle cx="60" cy="38" r="20" fill="#fcd0d4"/>
+      ${snout(44)}${eye(48,34)}${eye(72,34)}
+      <rect x="42" y="68" width="36" height="22" rx="4" fill="#E53935"/>
+      <rect x="54" y="74" width="12" height="10" rx="2" fill="#FFD700"/>
+      <text x="60" y="100" text-anchor="middle" font-size="12">🧧</text>
+    </svg>`,
+
+    // 16. 语音猪 — microphone
+    voice_lover: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26)}${ear(28,-15)}${ear(92,15)}
+      <circle cx="60" cy="38" r="20" fill="#fcd8d8"/>
+      ${snout(44)}${eye(50,36)}${eye(70,36)}
+      <rect x="56" y="60" width="8" height="16" rx="4" fill="#666"/>
+      <path d="M60,18 Q72,14 76,22" fill="none" stroke="#666" stroke-width="3"/>
+      <circle cx="60" cy="86" r="5" fill="#666"/>
+      <text x="60" y="102" text-anchor="middle" font-size="12">🎤</text>
+    </svg>`,
+
+    // 17. 搬运猪 — carrying box
+    carrier: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(68,28,26)}${ear(30,-15)}${ear(90,15)}
+      <circle cx="60" cy="38" r="19" fill="#fcd0d4"/>
+      ${snout(44)}${eye(50,36)}${eye(70,36)}
+      <rect x="40" y="72" width="40" height="22" rx="3" fill="#8B6914" stroke="#6B4E0A" stroke-width="1"/>
+      <line x1="48" y1="72" x2="48" y2="94" stroke="#6B4E0A" stroke-width="1"/>
+      <line x1="72" y1="72" x2="72" y2="94" stroke="#6B4E0A" stroke-width="1"/>
+      <text x="60" y="105" text-anchor="middle" font-size="12">📦</text>
+    </svg>`,
+
+    // 18. 冷场猪 — ice
+    mood_killer: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,28,26,'#e0ecf8')}${ear(30,-18)}${ear(90,18)}
+      <circle cx="60" cy="40" r="20" fill="#e8f0fa"/>
+      ${snout(46)}<circle cx="50" cy="38" r="2.5" fill="#2c1810"/><circle cx="70" cy="38" r="2.5" fill="#2c1810"/>
+      <polygon points="60,28 52,34 60,34" fill="#a0d0f0"/>
+      <polygon points="60,32 56,36 60,36 64,34" fill="#c0e0f8"/>
+      <text x="60" y="98" text-anchor="middle" font-size="14">❄️</text>
+    </svg>`,
+
+    // 19. 暖场猪 — sun/fire
+    mood_maker: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,30,26)}${ear(28,20)}${ear(92,-20)}
+      <circle cx="60" cy="40" r="20" fill="#fdd0d0"/>
+      ${snout(46)}${eye(50,38)}${eye(70,38)}
+      <path d="M55,50 Q60,54 65,50" stroke="#d4737a" stroke-width="2" fill="none"/>
+      <circle cx="44" cy="20" r="4" fill="#FFD700"/><circle cx="76" cy="20" r="4" fill="#FFD700"/>
+      <circle cx="60" cy="14" r="4" fill="#FFD700"/>
+      <text x="60" y="100" text-anchor="middle" font-size="14">☀️</text>
+    </svg>`,
+
+    // 20. 卷王猪 — glasses, book
+    overachiever: `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      ${body(70,30,26)}${ear(28,20)}${ear(92,-20)}
+      <circle cx="60" cy="38" r="20" fill="#fcd4d8"/>
+      ${snout(44)}<circle cx="48" cy="35" r="7" fill="none" stroke="#3d2022" stroke-width="2"/>
+      <circle cx="72" cy="35" r="7" fill="none" stroke="#3d2022" stroke-width="2"/>
+      <line x1="55" y1="35" x2="65" y2="35" stroke="#3d2022" stroke-width="2"/>
+      <circle cx="49" cy="34" r="2" fill="#2c1810"/><circle cx="73" cy="34" r="2" fill="#2c1810"/>
+      <rect x="43" y="68" width="34" height="18" rx="3" fill="#5B8CBD"/>
+      <text x="60" y="81" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">卷</text>
+    </svg>`
+  };
+  return pigs[id] || pigs.cute_clueless;
+}
+
+// ============================================================================
+//  PIG DATA — 20 types with QQ group personas
+// ============================================================================
+const pigs = [
+  {id:'social_butterfly',name:'社牛猪',latin:'Social Butterfly Pig',icon:'🐷',
+   desc:'你是群里的<b>社交天花板</b>。任何话题你都能无缝接入，任何新人都能在三分钟内跟你混熟。你的存在感覆盖全群，没人不认识你。群友表示：有社牛猪在的群永远不冷场。',
+   traits:['社交牛逼症','自来熟','话题制造机','群聊发动机','无处不在']},
+  {id:'social_anxiety',name:'社恐猪',latin:'Social Anxiety Pig',icon:'🐽',
+   desc:'你是群里的<b>小透明</b>。进群三年发言不超过十句，每次想说话都要在心里排练八百遍，发出去之后还会反复检查有没有说错话。群友有时候真的忘了群里有你这个人。',
+   traits:['社恐晚期','发言前紧张','发完就后悔','存在感为零','其实很温柔']},
+  {id:'chatterbox',name:'话痨猪',latin:'Chatterbox Pig',icon:'🐷',
+   desc:'你是群里的<b>话痨王者</b>。一个人贡献了群聊65%的消息量。从早饭吃了什么到昨晚梦到了什么，事无巨细都要在群里汇报。群友经常@你："话痨猪你能不能歇会儿？"',
+   traits:['话痨','消息瀑布','碎嘴子','停不下来','群聊贡献度天花板']},
+  {id:'lurker',name:'潜水猪',latin:'Lurker Pig',icon:'🐽',
+   desc:'你是群里的<b>核潜艇</b>。群聊等级99级，发言次数个位数。你永远在线，永远沉默。但你对群里的每一条消息都了如指掌。群友只有@你的时候才能确认你还活着。',
+   traits:['潜水专业户','沉默是金','暗中观察','深藏不露','稀有发言物种']},
+  {id:'repeater',name:'复读猪',latin:'Repeater Pig',icon:'🐷',
+   desc:'你是群里的<b>复读机本机</b>。人类的本质是什么？是复读猪！只要有人发了有意思的东西，你必复读。你的聊天记录里70%以上是别人说过的话。群友：禁止套猪！',
+   traits:['复读机','人类本质','+1专业户','队形守护者','禁止套猪']},
+  {id:'arguer',name:'杠精猪',latin:'Argumentative Pig',icon:'🐽',
+   desc:'你是群里的<b>职业杠精</b>。不管对方说什么，你都能找到抬杠的角度。你不是为了制造矛盾，你只是控制不住追求"逻辑严谨"的本能。群友说"今天天气真好"，你回"请从气象学角度定义什么标准算好"。',
+   traits:['专业抬杠','逻辑洁癖','角度刁钻','以一敌百','理性狂魔']},
+  {id:'humble_bragger',name:'凡尔赛猪',latin:'Humble Bragger Pig',icon:'🐷',
+   desc:'你是群里的<b>凡尔赛文学大师</b>。新买了什么、去了哪里、赚了多少钱——都要用最不经意的方式说出来。"唉这个月又超支了，光是买猫粮就花了三千"配上奢侈品店的照片。群友：又来了。',
+   traits:['凡尔赛','无形装逼','低调炫富','语言艺术','存在感经济学']},
+  {id:'flake',name:'鸽子猪',latin:'Flake Pig',icon:'🐽',
+   desc:'你是群里的<b>鸽子精</b>。说好了"马上"就消失，约好了"明天见"就失联。你的"我快到了"=刚起床，"在路上了"=刚出门。群友已经对你的承诺产生抗体，但你每次放鸽子回来还是能自然地参与下一个话题。',
+   traits:['鸽子精','马上党','咕咕咕','时间黑洞','承诺免疫']},
+  {id:'emoji_king',name:'表情猪',latin:'Emoji King Pig',icon:'🐷',
+   desc:'你是群里的<b>表情包之神</b>。你的表情包库存以TB为单位，任何场景你都能三秒内掏出最精准的表情回应。斗图你从来没输过，群友跟你斗图等于小学生挑战泰森。你的聊天记录可以直接出版《当代网络表情百科全书》。',
+   traits:['表情帝','斗图不败','图库无限','秒发','人形表情包']},
+  {id:'savage',name:'毒舌猪',latin:'Savage Pig',icon:'🐽',
+   desc:'你是群里的<b>毒舌担当</b>。你的吐槽一针见血，让人又爱又怕。你不是真的刻薄，你只是觉得——说真话犯法吗？群友发了精修自拍，你秒评"P得挺好，下次试试P成同一个人"。群友：嘴借我用用。',
+   traits:['毒舌','一针见血','人间清醒','冷面笑匠','实话输出机器']},
+  {id:'cute_clueless',name:'呆萌猪',latin:'Cute Clueless Pig',icon:'🐷',
+   desc:'你是群里的<b>呆萌担当</b>。反射弧比地球到月球还长，大家已经聊到下一页话题了，你才反应过来上一页的笑点。但你那无辜的小眼神和憨憨的气质，让人不忍心说你。群友：算了算了，呆萌猪你开心就好。',
+   traits:['反射弧超长','呆萌','憨憨','后知后觉','团宠']},
+  {id:'admin',name:'管理猪',latin:'Admin Pig',icon:'🐽',
+   desc:'你是群里的<b>权限大佬</b>。作为管理员（或群主），你坐拥生杀大权。你的@所有人有着核弹级别的震慑力，你的群公告就是群里的宪法。群友在你面前自动切换成乖巧模式。',
+   traits:['权限狗','群管理','@所有人','禁言警告','群规代言人']},
+  {id:'spectator',name:'吃瓜猪',latin:'Spectator Pig',icon:'🐷',
+   desc:'你是群里的<b>吃瓜群众</b>。群里发生任何风吹草动，你都是第一个搬板凳就位的。吵架？吃瓜。八卦？吃瓜。有人翻车？吃瓜。你的群聊生涯可以写一本《群聊吃瓜编年史》。',
+   traits:['吃瓜达人','前排围观','八卦雷达','名场面截图','板凳先搬好']},
+  {id:'night_owl',name:'深夜猪',latin:'Night Owl Pig',icon:'🐽',
+   desc:'你是群里的<b>夜行动物</b>。白天群里找不到你的身影，一到凌晨你就精神百倍地上线。你享受深夜群聊的宁静，觉得凌晨的聊天最有灵魂。群友早上醒来发现你深夜独自刷了200条表情包。',
+   traits:['夜猫子','凌晨出没','白天装死','深夜话痨','时差感知']},
+  {id:'red_packet',name:'红包猪',latin:'Red Packet Pig',icon:'🧧',
+   desc:'你是群里的<b>红包猎手</b>。你的手速快到来不及眨眼，红包出现的0.01秒内你已经点开了。你练就了"红包一响，秒点秒抢"的神技。群友发的每一个红包都逃不过你的手掌心。抢完不忘发"谢谢老板"表情包。',
+   traits:['红包猎人','手速惊人','谢谢老板','秒抢','财富自由']},
+  {id:'voice_lover',name:'语音猪',latin:'Voice Lover Pig',icon:'🐷',
+   desc:'你是群里的<b>语音狂魔</b>。能用语音绝不打字，一条60秒语音只是你的起步价。你觉得语音才能传达语气和情感，但你的群友们正对着转文字功能默默流泪。群友：求求了，打字会死吗？',
+   traits:['语音狂','长语音','转文字克星','音频轰炸','激情声线']},
+  {id:'carrier',name:'搬运猪',latin:'Carrier Pig',icon:'🐽',
+   desc:'你是群里的<b>信息搬运工</b>。别的群的热梗、微博热搜、B站热榜——你总是第一时间搬到群里。群友不用刷其他平台，光看你的转发就能掌握全网动态。偶尔也会搬来一些让群友直呼"这是什么鬼"的奇葩内容。',
+   traits:['消息灵通','全网热搜','搬运达人','有时候搬屎','信息高速公路']},
+  {id:'mood_killer',name:'冷场猪',latin:'Mood Killer Pig',icon:'🐷',
+   desc:'你是群里的<b>冷场专家</b>。别人聊得热火朝天，你一张嘴全场安静。你的冷笑话能让北极熊感冒，你的评论能让热带雨林降温。但你从不自知，依然乐此不疲。群友：冷场猪，你是来制冷的吗？',
+   traits:['冷场大王','冷笑话达人','气氛冰点','自我感觉良好','移动空调']},
+  {id:'mood_maker',name:'暖场猪',latin:'Mood Maker Pig',icon:'🐽',
+   desc:'你是群里的<b>气氛组组长</b>。群里一冷你就出来暖，搞笑表情包、趣味话题、语音歌声——你有一百种方式让群聊重新活跃。群友心情低落时，你总能找到办法把气氛拉回来。没有你的群就像没有BGM的电影。',
+   traits:['气氛组','暖场达人','群聊DJ','开心果','正能量发射塔']},
+  {id:'overachiever',name:'卷王猪',latin:'Overachiever Pig',icon:'🐷',
+   desc:'你是群里的<b>卷王之王</b>。群友在摸鱼，你在学习；群友在聊天，你在分享学习心得；群友在发红包，你在发知识付费链接。你的存在让其他群友感到深深的焦虑。群友：卷王猪你够了，我们只想做个快乐的废物！',
+   traits:['内卷之王','学习机器','知识分享','让人焦虑','奋斗永动机']},
+];
+
+// ============================================================================
+//  QUESTIONS — 15 situational QQ group chat scenarios (no repeats from bird test)
+// ============================================================================
+const questions = [
+  {id:1,text:'💬 群聊突然开始疯狂刷屏讨论某个你没听过的梗，你会？',opts:[
+    {e:'🗣️',l:'立刻加入',d:'虽然不懂但先跟着发几条，不能被时代抛弃',s:{social_butterfly:3,chatterbox:3,repeater:2,emoji_king:1}},
+    {e:'🔍',l:'暗中学习',d:'不说话但默默搜索这个梗的来源，等搞明白了再发言',s:{lurker:3,spectator:3,carrier:2,overachiever:2}},
+    {e:'🤷',l:'直接发问',d:'"你们在说什么？"不耻下问，管它丢不丢脸',s:{cute_clueless:3,mood_maker:2,social_butterfly:1}},
+    {e:'😴',l:'无视跳过',d:'跟我没关系的话题，划过，继续做自己的事',s:{social_anxiety:3,night_owl:2,mood_killer:1,flake:2}},
+  ]},
+  {id:2,text:'🤳 有群友在群里发了张自拍，你会？',opts:[
+    {e:'👏',l:'热情夸夸',d:'"好好看！""今天很帅！"不吝啬赞美，先夸再说',s:{mood_maker:3,social_butterfly:2,cute_clueless:2,chatterbox:1}},
+    {e:'😏',l:'毒舌点评',d:'"P了多久？""这个角度显瘦"精准戳中痛点',s:{savage:4,arguer:2,mood_killer:1}},
+    {e:'🦚',l:'反手发自拍',d:'不能让他一个人出风头，我也来一张',s:{humble_bragger:4,social_butterfly:2,emoji_king:1}},
+    {e:'🫥',l:'已读不回',d:'看到了但假装没看到，不给任何反馈',s:{lurker:3,social_anxiety:2,night_owl:1,flake:1}},
+  ]},
+  {id:3,text:'🌃 深夜三点被群友@了，你会？',opts:[
+    {e:'⚡',l:'秒回',d:'刚好我也没睡，立刻加入深夜聊天局',s:{night_owl:4,chatterbox:2,social_butterfly:2}},
+    {e:'😤',l:'暴躁回复',d:'"几点了还@人？""你不睡别人还要睡"',s:{savage:3,arguer:2,admin:2,mood_killer:1}},
+    {e:'🔕',l:'无视继续睡',d:'假装没看到，第二天再说"不好意思昨晚睡着了"',s:{flake:3,social_anxiety:2,lurker:2}},
+    {e:'🤔',l:'第二天回复',d:'醒了之后认真爬楼看发生了什么，然后回复',s:{cute_clueless:3,overachiever:2,carrier:2}},
+  ]},
+  {id:4,text:'📝 群里有人发了一篇超长的观点小作文，你会？',opts:[
+    {e:'📖',l:'认真阅读',d:'逐字逐句看完，然后给出有思考的评论',s:{overachiever:4,carrier:2,admin:2}},
+    {e:'⏭️',l:'太长不看',d:'看到超过三行直接划过，谁有时间看小作文',s:{mood_killer:2,flake:3,red_packet:1}},
+    {e:'🔪',l:'逐条反驳',d:'耐心读完，找出逻辑漏洞，逐条对线',s:{arguer:4,savage:2,overachiever:2}},
+    {e:'🍿',l:'围观评论',d:'不读但看别人怎么评论的，然后选边站',s:{spectator:4,repeater:2,social_butterfly:1}},
+  ]},
+  {id:5,text:'🎉 群主说要组织线下聚餐，你的第一反应是？',opts:[
+    {e:'🥳',l:'立刻报名',d:'线下见面！太好了！终于要见到群友们了！',s:{social_butterfly:4,mood_maker:3,chatterbox:2}},
+    {e:'😰',l:'假装没看到',d:'线下聚会？杀了我吧。默默把群设为免打扰',s:{social_anxiety:4,lurker:3,flake:2}},
+    {e:'🤔',l:'观望再说',d:'先看有哪些人去、地点在哪，再决定去不去',s:{spectator:3,cute_clueless:2,carrier:1}},
+    {e:'🤡',l:'口嗨报名',d:'先报上名，到时候再找个理由咕了',s:{flake:4,humble_bragger:2,emoji_king:2}},
+  ]},
+  {id:6,text:'😭 群友在群里疯狂emo吐苦水，你会？',opts:[
+    {e:'🤗',l:'暖心安慰',d:'认真倾听，发送温暖的文字和抱抱表情包',s:{mood_maker:4,cute_clueless:3,social_butterfly:1}},
+    {e:'💊',l:'理性开导',d:'分析问题给建议，帮ta理性看待困境',s:{overachiever:3,admin:2,carrier:1}},
+    {e:'😐',l:'敷衍几句',d:'发个"摸摸""加油"然后继续潜水',s:{lurker:3,social_anxiety:2,flake:2,mood_killer:1}},
+    {e:'🍿',l:'默默围观',d:'不回复，但认真看完每一条emo发言，了解群友近况',s:{spectator:3,night_owl:2,savage:1}},
+  ]},
+  {id:7,text:'🎮 群友发了游戏战绩截图炫耀，你的反应？',opts:[
+    {e:'🦚',l:'反手发更好的',d:'哦就这？我上个赛季的成绩了解一下',s:{humble_bragger:4,arguer:2,savage:1}},
+    {e:'🤩',l:'真诚赞美',d:'"大佬好厉害！""带带我！"发自内心地佩服',s:{cute_clueless:3,mood_maker:2,social_butterfly:2}},
+    {e:'🤷',l:'完全不在乎',d:'我又不玩这个游戏，有什么好炫耀的',s:{mood_killer:2,social_anxiety:1,lurker:1}},
+    {e:'😤',l:'发起挑战',d:'"敢不敢solo？""晚上来一局，输了叫爸爸"',s:{arguer:3,savage:2,chatterbox:2,overachiever:1}},
+  ]},
+  {id:8,text:'📣 群里有人发了一堆广告/垃圾链接，你会？',opts:[
+    {e:'🚨',l:'@管理举报',d:'果断@管理员，建议撤回+禁言+踢人一条龙',s:{admin:4,overachiever:2,carrier:1}},
+    {e:'😡',l:'直接开怼',d:'"发你🐎的广告？""这是第几次了？"',s:{savage:3,arguer:3,mood_killer:1}},
+    {e:'🙄',l:'默默无视',d:'又不是第一次了，划过就好，懒得管',s:{lurker:3,social_anxiety:2,flake:2}},
+    {e:'🔄',l:'趁机玩梗',d:'把广告内容做成表情包和段子，把负能量转化为快乐',s:{emoji_king:4,mood_maker:3,repeater:2}},
+  ]},
+  {id:9,text:'📞 群聊突然开始语音/视频通话，你会？',opts:[
+    {e:'🎤',l:'秒接加入',d:'语音通话才热闹！立刻戴上耳机激情连麦',s:{voice_lover:4,social_butterfly:3,mood_maker:3}},
+    {e:'😱',l:'假装不在',d:'语音？视频？不存在的，我手机突然坏了',s:{social_anxiety:4,lurker:3,flake:2}},
+    {e:'👂',l:'只听不说',d:'接听但闭麦，默默听大家聊天，偶尔打字回复',s:{spectator:3,lurker:2,night_owl:2,cute_clueless:1}},
+    {e:'😏',l:'进去捣乱',d:'接通后放一段奇怪的BGM或者学机器人说话',s:{emoji_king:3,chatterbox:2,arguer:2,savage:1}},
+  ]},
+  {id:10,text:'💡 群里讨论到你非常擅长的专业领域，你会？',opts:[
+    {e:'📚',l:'长篇分享',d:'抓住机会输出一篇万字干货，展现专业实力',s:{overachiever:4,carrier:3,admin:2}},
+    {e:'😎',l:'高冷点拨',d:'偶尔冒一句，每句都到位，展现高人风范',s:{humble_bragger:3,savage:2,arguer:1}},
+    {e:'👂',l:'虚心听讲',d:'虽然有经验但先听听别人的见解，不急着发言',s:{lurker:2,spectator:2,cute_clueless:2}},
+    {e:'🤐',l:'不参与',d:'专业归专业，聊天归聊天，不想在群里谈工作',s:{social_anxiety:2,flake:2,mood_killer:1,night_owl:1}},
+  ]},
+  {id:11,text:'😤 群友说了句让你很不舒服的话，你会？',opts:[
+    {e:'🗡️',l:'当面刚回去',d:'"你这话什么意思？"当场对线，绝不憋着',s:{savage:4,arguer:3,chatterbox:1}},
+    {e:'💭',l:'私下沟通',d:'不想在群里吵，私聊当事人表达自己的感受',s:{admin:3,cute_clueless:2,mood_maker:1}},
+    {e:'🚪',l:'暂时退群',d:'太烦了，先退群冷静几天再回来',s:{social_anxiety:3,flake:2,mood_killer:1}},
+    {e:'🍵',l:'截图存档',d:'不说话但截个图保存，万一以后需要翻旧账',s:{spectator:3,lurker:2,carrier:2,night_owl:1}},
+  ]},
+  {id:12,text:'🎭 群里突然爆发斗图大战，你会？',opts:[
+    {e:'🔥',l:'火力全开',d:'亮出全部库存，今天不斗到手机没电不结束',s:{emoji_king:4,chatterbox:3,repeater:2}},
+    {e:'🎨',l:'现场制作',d:'打开修图软件，现做现发，每张都独家定制',s:{emoji_king:3,overachiever:2,humble_bragger:2}},
+    {e:'📥',l:'疯狂右键',d:'不参与但是猛保存，今天又能更新表情包库了',s:{carrier:3,spectator:2,lurker:2,cute_clueless:1}},
+    {e:'😑',l:'嫌弃刷屏',d:'"你们的图太老了""能不能别刷了眼睛疼"',s:{savage:2,mood_killer:2,arguer:2,admin:1}},
+  ]},
+  {id:13,text:'💔 两个关系很好的群友因为私事闹翻了，你会？',opts:[
+    {e:'🕊️',l:'主动调解',d:'分别找两边私聊，试图化解矛盾修复关系',s:{mood_maker:4,admin:3,cute_clueless:2}},
+    {e:'🍿',l:'前排吃瓜',d:'微信群聊不就是看吵架的吗？瓜子饮料已备好',s:{spectator:4,savage:2,carrier:1}},
+    {e:'😶',l:'绝不站队',d:'两边都是朋友，绝不表态，等尘埃落定再说',s:{lurker:3,social_anxiety:2,cute_clueless:1}},
+    {e:'⛽',l:'煽风点火',d:'在两边之间互相递刀子让战火烧得更旺',s:{arguer:3,savage:2,mood_killer:2}},
+  ]},
+  {id:14,text:'📱 打卡QQ发现某个群999+条未读，你会？',opts:[
+    {e:'📖',l:'逐条爬完',d:'从第一条未读开始耐心看完，不能错过任何精彩',s:{overachiever:3,carrier:3,spectator:2}},
+    {e:'🔝',l:'跳到最新',d:'拉到最底看当前话题，前面的爱咋咋地',s:{red_packet:2,chatterbox:2,social_butterfly:2}},
+    {e:'🗑️',l:'一键清除',d:'标记全部已读，反正也不会看，眼不见为净',s:{flake:3,mood_killer:2,lurker:1}},
+    {e:'💬',l:'直接插话',d:'不看上下文就发表评论，管你们聊什么我先说了',s:{chatterbox:3,social_butterfly:2,voice_lover:2}},
+  ]},
+  {id:15,text:'🏆 群友票选"群聊年度最佳猪猪"，你觉得谁会是你？',opts:[
+    {e:'👑',l:'必须是我',d:'自信满满，我的群聊贡献有目共睹',s:{social_butterfly:2,humble_bragger:3,chatterbox:1,emoji_king:1}},
+    {e:'🙈',l:'不可能是我',d:'我这么低调怎么可能被注意到……别投我',s:{social_anxiety:3,lurker:2,cute_clueless:2}},
+    {e:'🤔',l:'好奇结果',d:'不知道大家会怎么看，纯好奇等开票',s:{spectator:3,cute_clueless:1,carrier:1}},
+    {e:'😏',l:'发动拉票',d:'"投我一票，我发红包！"疯狂拉票搞竞选',s:{red_packet:3,mood_maker:2,social_butterfly:2,admin:1}},
+  ]},
+];
+
+// ============================================================================
+//  STATE
+// ============================================================================
+let curQ = 0;
+let answers = [];
+let scores = {};
+
+// ============================================================================
+//  SCREEN MANAGEMENT
+// ============================================================================
+function showScr(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('scr-'+name);
+  if(el) el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============================================================================
+//  START
+// ============================================================================
+function startQuiz(){
+  curQ = 0;
+  answers = new Array(questions.length).fill(-1);
+  scores = {};
+  pigs.forEach(p=>scores[p.id]=0);
+  showScr('question');
+  renderQ();
+}
+
+// ============================================================================
+//  RENDER QUESTION
+// ============================================================================
+function renderQ(){
+  const q = questions[curQ];
+  document.getElementById('q-num').textContent = `第 ${curQ+1} / ${questions.length} 题`;
+  document.getElementById('q-txt').textContent = q.text;
+  const pct = Math.round((curQ/questions.length)*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+
+  const grid = document.getElementById('opt-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((o,i)=>{
+    const card = document.createElement('div');
+    card.className = 'opt-card' + (answers[curQ]===i?' sel':'');
+    card.innerHTML = `<span class="opt-emoji">${o.e}</span><div class="opt-label">${o.l}</div><div class="opt-desc">${o.d}</div>`;
+    card.addEventListener('click',()=>selectOpt(i));
+    grid.appendChild(card);
+  });
+
+  const btnBack=document.getElementById('btn-back');
+  const btnFwd=document.getElementById('btn-fwd');
+  btnBack.classList.toggle('hidden',curQ===0);
+  btnFwd.classList.remove('hidden');
+  btnFwd.textContent = curQ===questions.length-1?'查看结果 →':'下一题 →';
+
+  const qcard = document.querySelector('.question-card');
+  qcard.style.animation='none';qcard.offsetHeight;qcard.style.animation='fadeIn .5s ease';
+}
+
+function selectOpt(idx){
+  answers[curQ]=idx;
+  document.querySelectorAll('.opt-card').forEach((c,i)=>c.classList.toggle('sel',i===idx));
+}
+
+function prevQ(){if(curQ>0){curQ--;renderQ();}}
+function nextQ(){
+  if(answers[curQ]===-1){toast('请先选择一个选项 🙏');return;}
+  if(curQ<questions.length-1){curQ++;renderQ();}
+  else{calcResult();}
+}
+
+// ============================================================================
+//  CALCULATE RESULT
+// ============================================================================
+function calcResult(){
+  scores = {};
+  pigs.forEach(p=>scores[p.id]=0);
+  answers.forEach((ansIdx,qIdx)=>{
+    if(ansIdx>=0){
+      const s=questions[qIdx].opts[ansIdx].s;
+      for(const[k,v]of Object.entries(s)){scores[k]=(scores[k]||0)+v;}
+    }
+  });
+  const maxS = Math.max(...Object.values(scores));
+  const topIds = Object.entries(scores).filter(([k,v])=>v===maxS).map(([k])=>k);
+  const resultId = topIds[0];
+  const pig = pigs.find(p=>p.id===resultId);
+  showScr('result');
+  renderResult(pig);
+  confetti();
+  renderAllPigs();
+}
+
+// ============================================================================
+//  RENDER RESULT
+// ============================================================================
+function renderResult(pig){
+  const getPct=(id)=>{
+    const maxV=Math.max(...Object.values(scores),1);
+    return Math.min(100,Math.round((scores[id]/maxV)*100));
+  };
+
+  document.getElementById('res-content').innerHTML = `
+    <div class="result-badge">你的群聊猪格</div>
+    <div class="result-pig-svg">${pigSVG(pig.id)}</div>
+    <h2 class="result-name">${pig.name} ${pig.icon}</h2>
+    <p class="result-latin">${pig.latin}</p>
+    <p class="result-desc">${pig.desc}</p>
+    <div class="trait-tags">${pig.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('')}</div>
+    <div class="bar-group">
+      ${pigs.slice(0,5).map((p,i)=>{
+        const pct=getPct(p.id);
+        const cls=['bar-a','bar-b','bar-c','bar-d','bar-e'][i];
+        return `<div class="bar-row">
+          <span class="bar-label">${p.icon} ${p.name}</span>
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:0%"></div></div>
+          <span style="font-size:0.78em;color:var(--sub);width:32px;">${pct}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <p style="color:var(--rose);font-weight:600;font-size:1em;margin-top:8px;">
+      恭喜你！你就是「${pig.name}」！🐷
+    </p>
+  `;
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-fill').forEach(bar=>{
+      const w=bar.style.width;
+      bar.style.width='0%';bar.offsetHeight;bar.style.width=w;
+    });
+  },200);
+}
+
+function renderAllPigs(){
+  const maxV=Math.max(...Object.values(scores),1);
+  const getPct=(id)=>Math.min(100,Math.round((scores[id]/maxV)*100));
+  const sorted = pigs.map(p=>({...p,pct:getPct(p.id)})).sort((a,b)=>b.pct-a.pct);
+  const grid = document.getElementById('all-pigs');
+  grid.innerHTML = sorted.map((p,i)=>`
+    <div class="pig-mini${i===0?' top':''}">
+      <div class="pig-mini-svg">${pigSVG(p.id)}</div>
+      <div class="pig-mini-name">${p.name} ${p.icon}</div>
+      <div class="pig-mini-pct">匹配 ${p.pct}%</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================================
+//  RESTART & SHARE
+// ============================================================================
+function restartQuiz(){
+  curQ=0;answers=new Array(questions.length).fill(-1);scores={};
+  pigs.forEach(p=>scores[p.id]=0);
+  document.getElementById('confetti').innerHTML='';
+  showScr('start');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function shareResult(){
+  const maxS=Math.max(...Object.values(scores));
+  const topId=Object.entries(scores).find(([k,v])=>v===maxS)?.[0]||'cute_clueless';
+  const pig=pigs.find(p=>p.id===topId)||pigs[0];
+  const text=`🐷 我在「群友是啥猪」测试中是「${pig.name}」(${pig.latin})！\n\n${pig.traits.slice(0,3).join(' · ')}\n\n来看看你在群里究竟是哪种猪猪？`;
+  if(navigator.share){navigator.share({title:'群友是啥猪',text,url:window.location.href}).catch(()=>{});}
+  else{navigator.clipboard.writeText(text+'\n'+window.location.href).then(()=>toast('结果已复制到剪贴板 📋')).catch(()=>toast('分享失败，请截图分享 📸'));}
+}
+
+// ============================================================================
+//  CONFETTI & TOAST
+// ============================================================================
+function confetti(){
+  const c=document.getElementById('confetti');
+  const colors=['#e8878a','#f5c4c7','#f0a8ad','#d4737a','#FFD700','#ffb3b8','#ffc8cc','#ffd4d8'];
+  c.innerHTML='';
+  for(let i=0;i<70;i++){
+    const p=document.createElement('div');p.className='confetti';
+    p.style.left=Math.random()*100+'%';
+    p.style.top=-(Math.random()*40)+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.animationDelay=Math.random()*2+'s';
+    p.style.animationDuration=(2.5+Math.random()*3.5)+'s';
+    p.style.width=(7+Math.random()*10)+'px';
+    p.style.height=(7+Math.random()*10)+'px';
+    p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    c.appendChild(p);
+  }
+  setTimeout(()=>{c.innerHTML='';},5500);
+}
+
+function toast(msg){
+  const old=document.querySelector('.toast');if(old)old.remove();
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2300);
+}
+
+// ============================================================================
+//  KEYBOARD
+// ============================================================================
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('scr-question').classList.contains('active'))return;
+  if(e.key>='1'&&e.key<='4')selectOpt(parseInt(e.key)-1);
+  if(e.key==='Enter')nextQ();
+  if(e.key==='ArrowRight')nextQ();
+  if(e.key==='ArrowLeft'&&curQ>0)prevQ();
+});
+</script>
+</body>
+</html>
